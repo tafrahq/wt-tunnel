@@ -76,7 +76,7 @@ To roll back, check out the commit to go back to and deploy `prod` again; the de
 
 ## CI
 
-`.github/workflows/website.yml` runs on GitHub-hosted runners:
+`.github/workflows/website.yml` checks pull requests on a Blacksmith runner and deploys from a GitHub-hosted runner:
 
 - A pull request that touches the website, forks included, type-checks, tests and builds it, with no secrets. Pull requests never deploy.
 - "Run workflow" plans or deploys a stage by hand.
