@@ -2,6 +2,11 @@ name: CI
 
 # Runs on every pull request, forks included, and on main. It has a read-only token, no secrets
 # and publishes nothing.
+#
+# The job runs on a Blacksmith runner. There, actions/cache and Turborepo use Blacksmith's cache:
+# actions/cache entries stay scoped to their branch, as on GitHub, and fork pull requests get no
+# Turborepo remote cache. Nothing privileged runs here: publish.yml and the website deploy stay on
+# GitHub-hosted runners.
 on:
   pull_request:
   push:
@@ -15,7 +20,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     permissions:
       contents: read

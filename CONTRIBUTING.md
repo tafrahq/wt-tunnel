@@ -63,9 +63,9 @@ A pull request that is ready for review (not a draft) gets preview builds of the
 
 ## Continuous integration
 
-Each job installs nub with `nubjs/setup-nub`, at the version `mise.toml` pins, and Node from `.node-version`; `pnpm/setup` adds pnpm at the version in `packageManager`. CI runs the same `nub run` commands as above, on GitHub-hosted `ubuntu-latest` runners, so the workflows run unchanged in a fork.
+Each job installs nub with `nubjs/setup-nub`, at the version `mise.toml` pins, and Node from `.node-version`; `pnpm/setup` adds pnpm at the version in `packageManager`. CI runs the same `nub run` commands as above. The checks in `ci.yml` and the website's pull request check run on [Blacksmith](https://www.blacksmith.sh) runners (`blacksmith-*-ubuntu-2404`), which this repository's pull requests, forks included, get through the Blacksmith GitHub app; in a fork's own Actions, change their `runs-on` to `ubuntu-latest`. Everything that publishes or deploys (`publish.yml`, `preview.yml` and the website deploy) stays on GitHub-hosted `ubuntu-latest` runners; npm trusted publishing, which `publish.yml` uses, supports only GitHub-hosted runners.
 
-- `.github/workflows/ci.yml` runs on every pull request, forks included, and on `main`. Its token is read-only, it gets no secrets, and it publishes nothing. The pnpm store is kept in the Actions cache, keyed by the lockfile; nub keeps its store and Node toolchains in setup-nub's own cache.
+- `.github/workflows/ci.yml` runs on every pull request, forks included, and on `main`. Its token is read-only, it gets no secrets, and it publishes nothing. The pnpm store is kept in the Actions cache, keyed by the lockfile (on Blacksmith, its colocated cache, still scoped per branch); nub keeps its store and Node toolchains in setup-nub's own cache.
 - `.github/workflows/preview.yml` publishes [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new) previews of a pull request that is ready for review, but only for a branch of this repository. A fork's pull request gets no preview: a maintainer pushes it to a branch here first.
 - `.github/workflows/publish.yml` runs only for a pushed `v*` tag. See [Releasing](#releasing).
 - `.github/workflows/website.yml` checks the website on pull requests that touch it, and deploys it only by hand or from `main`. See [docs/website.md](docs/website.md#ci).

@@ -47,9 +47,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Pull request checks run on a Blacksmith runner, with no secrets. The deploy job below stays on a
+  # GitHub-hosted runner, since it is the one that gets the Cloudflare secrets.
   check:
     if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 20
     permissions:
       contents: read
