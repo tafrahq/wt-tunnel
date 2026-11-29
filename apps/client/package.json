@@ -1,0 +1,68 @@
+{
+  "name": "@tafrahq/wt-tunnel-client",
+  "version": "0.11.0",
+  "description": "Private HTTPS URLs for every git worktree, through a self-hosted frp tunnel server behind a sign-in (Google, GitHub, Microsoft or Cloudflare Access): one frpc per worktree, no ports in the URLs, no root on the dev machine.",
+  "keywords": [
+    "cli",
+    "dev-server",
+    "effect",
+    "frp",
+    "frpc",
+    "git-worktree",
+    "https",
+    "localhost",
+    "preview-urls",
+    "reverse-tunnel",
+    "self-hosted",
+    "tunnel",
+    "vite",
+    "worktree",
+    "wt-tunnel"
+  ],
+  "homepage": "https://wt.tafrahq.com",
+  "bugs": {
+    "url": "https://github.com/tafrahq/wt-tunnel/issues"
+  },
+  "license": "MIT",
+  "author": "Tafra (https://github.com/tafrahq)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tafrahq/wt-tunnel.git",
+    "directory": "apps/client"
+  },
+  "bin": {
+    "wt-tunnel-client": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "llms.txt"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown && nub dist/bin.js --version",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "nub run build && cp ../../LICENSE LICENSE"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@tafrahq/wt-tunnel-binaries": "workspace:*",
+    "@tafrahq/wt-tunnel-contract": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "0.23.2",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

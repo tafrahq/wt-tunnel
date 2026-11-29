@@ -1,0 +1,359 @@
+@import 'tailwindcss';
+
+/* wt-tunnel's own palette, from the logo: navy, blue and teal. Each token is light-dark(light, dark),
+   so the page follows the reader's system. Every text color meets WCAG AA on its background. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f8fafc, #0b1226);
+  --surface: light-dark(#ffffff, #111a36);
+  --ink: light-dark(#0b1226, #e8edf7);
+  --muted: light-dark(#475569, #a3b0c8);
+  --border: light-dark(rgb(11 18 38 / 12%), rgb(255 255 255 / 12%));
+  --accent: light-dark(#1d4ed8, #5eead4);
+  --accent-ink: light-dark(#ffffff, #0b1226);
+  --tag: light-dark(#0f766e, #5eead4);
+  --diagram-accent: light-dark(rgb(29 78 216 / 8%), rgb(94 234 212 / 8%));
+  /* Commands always sit on a dark terminal. */
+  --terminal: light-dark(#0b1226, #070c1a);
+  --terminal-ink: #e2e8f0;
+  --terminal-muted: #94a3b8;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+
+    &:focus {
+      top: 1rem;
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 160ms ease-out;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--tag);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+
+  .button-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+
+    &:hover {
+      background: color-mix(in oklab, var(--accent) 88%, var(--ink));
+    }
+  }
+
+  .button-secondary {
+    border: 1px solid var(--border);
+
+    &:hover {
+      border-color: var(--muted);
+    }
+  }
+
+  .panel,
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .url {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .install-row {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .install-who {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .install-line,
+  .code-block {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-radius: 8px;
+    background: var(--terminal);
+    color: var(--terminal-ink);
+  }
+
+  .install-line {
+    align-items: center;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+  }
+
+  .install-command {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+  }
+
+  .prompt {
+    color: var(--terminal-muted);
+  }
+
+  .code-block {
+    margin-top: 1rem;
+
+    & pre {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 1rem;
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      border-radius: 8px;
+    }
+
+    & pre code {
+      overflow-wrap: normal;
+    }
+
+    & .copy {
+      padding: 0.75rem 0.75rem 0 0;
+    }
+  }
+
+  .copy-button {
+    min-width: 4.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 8px;
+    color: var(--terminal-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 160ms ease-out;
+
+    &:hover {
+      border-color: rgb(255 255 255 / 50%);
+    }
+
+    &:focus-visible {
+      outline-color: #5eead4;
+    }
+  }
+
+  .steps {
+    display: grid;
+    gap: 1.25rem;
+    counter-reset: step;
+
+    & li {
+      position: relative;
+      padding-left: 3rem;
+      counter-increment: step;
+    }
+
+    & li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--tag);
+    }
+  }
+
+  .qs-step {
+    min-width: 0;
+    border-left: 2px solid var(--border);
+    padding-left: 1.5rem;
+  }
+
+  .diagram-figure {
+    margin-top: 2.5rem;
+  }
+
+  .diagram {
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram-narrow {
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+
+  .diagram-wide {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .diagram-wide {
+      display: block;
+    }
+
+    .diagram-narrow {
+      display: none;
+    }
+  }
+
+  .d-group {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+  }
+
+  .d-node {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+
+  .d-accent {
+    fill: var(--diagram-accent);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .d-line {
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+
+  .d-arrowhead {
+    fill: var(--muted);
+  }
+
+  .d-title {
+    fill: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .d-small,
+  .d-edge,
+  .d-muted {
+    fill: var(--muted);
+    font-size: 14px;
+  }
+
+  .d-mono {
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .d-group-label {
+    fill: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .demo img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--terminal);
+  }
+}

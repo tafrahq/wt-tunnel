@@ -1,0 +1,33 @@
+# wt-tunnel-client
+
+> Command-line tool (`@tafrahq/wt-tunnel-client`, Node.js 26 or later) that gives each git worktree private HTTPS URLs, such as `https://app.feat-x.dev.example.com`, through a self-hosted tunnel server (frps behind Caddy and a sign-in with Google, GitHub, Microsoft or Cloudflare Access). One frpc per worktree; no ports in URLs; no root and no open port on the dev machine.
+
+Key facts:
+
+- Config lives in `wt-tunnel.json` at the repository root: `domain`, `server` (`host`, a host name such as `wt-tunnel.example.com` or an IP address; `port`, default 7000), and `apps` (`portEnv`, optional `route: false`, optional fixed `port`). The app labelled `root` is served at the bare `<worktree>.<domain>`; every other app at `<app>.<worktree>.<domain>`. The worktree root is the nearest directory at or above the current one that holds the file; state lives in `<root>/.wt-tunnel/`.
+- The tunnel token comes from `WT_TUNNEL_SERVER_TOKEN`. It reaches frpc only through its environment (`{{ .Envs.WT_TUNNEL_SERVER_TOKEN }}` in `frpc.toml`) and is never written to disk.
+- `up` reserves ports, writes `.wt-tunnel/frpc.toml` (one `http` proxy per routed app, frp user `<project>.<worktree>`), starts frpc, and waits until the server has accepted every host. A refused host (for example one another worktree already serves) stops frpc and fails with the host and reason.
+- Ports are reserved per user in `~/.local/state/wt-tunnel/ports/` (range 20000-29999) and written to `.wt-tunnel/env` with `WT_TUNNEL_HOST`.
+- frpc v0.71.1 is downloaded on first use for Linux or macOS (amd64, arm64), checked against pinned SHA-256 sums, into `$XDG_CACHE_HOME/wt-tunnel/frp/0.71.1/`. `WT_TUNNEL_FRPC` overrides it.
+- The server signs certificates with its deployment's own name-constrained root CA, which each device that opens the URLs must trust once. The server's sign-in host serves it at `https://<authHost>/ca`.
+- wt-tunnel-client never runs git and never picks names. The user creates the git worktree, then runs `wt-tunnel-client worktree add <project> <worktree>` in it.
+
+## Docs
+
+- [README](README.md): install, configuration, trusting the CA, commands.
+- [docs/server-mode.md](https://github.com/tafrahq/wt-tunnel/blob/main/docs/server-mode.md): the design, the server config and the sign-in flow.
+- [apps/cli/README.md](https://github.com/tafrahq/wt-tunnel/blob/main/apps/cli/README.md): deploying the server to Fly.io.
+- [apps/server/README.md](https://github.com/tafrahq/wt-tunnel/blob/main/apps/server/README.md): running the server anywhere else, and building its image.
+
+## Commands
+
+- `wt-tunnel-client worktree add <project> <worktree>`: give the current worktree root its private URLs. Names must be DNS labels.
+- `wt-tunnel-client worktree remove`: stop frpc, release the ports, delete `.wt-tunnel/`. The user then runs `git worktree remove`.
+- `wt-tunnel-client up | down | status | env`: manage the current worktree. They fail until `worktree add` has run.
+
+## Source
+
+- [src/cli.ts](src/cli.ts): commands.
+- [src/provision.ts](src/provision.ts): the worktree's idempotent resources, ports then frpc.
+- [src/provision-frpc.ts](src/provision-frpc.ts): starting frpc and confirming that the server accepted every host.
+- [src/frpc-config.ts](src/frpc-config.ts): `frpc.toml`.

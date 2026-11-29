@@ -1,0 +1,66 @@
+name: CI
+
+# Runs on every pull request, forks included, and on main. It has a read-only token, no secrets
+# and publishes nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      # nub runs the package scripts and bins on the Node pinned in .node-version, at the version
+      # mise.toml pins. pnpm installs packages.
+      - name: Read the nub version from mise.toml
+        id: nub
+        run: echo "version=$(sed -n 's/^nub = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: nubjs/setup-nub@c7b970ec04655a2f0a111cd436cc182a3b660e7a # v0.6.0
+        with:
+          nub-version: ${{ steps.nub.outputs.version }}
+      # pnpm only: setup-nub provides Node.
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: false
+          install: false
+      - name: Find the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      # A cache a pull request saves is scoped to that pull request, so it never reaches main.
+      - name: Cache the pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # Each runs through Turborepo; see turbo.json for the task graph.
+      - run: nub run check:quality
+      - run: nub run test
+      - run: nub run build
+      # npm, unlike the workspace's pnpm, puts the newest effect that Alchemy's peer range allows
+      # next to Alchemy unless the CLI pins it as a peer too. Install the packed CLI the way a user
+      # does, and load Alchemy from it as `plan` does.
+      - name: Load Alchemy from a fresh install of the packed wt-tunnel
+        run: |
+          dir="$(mktemp -d)"
+          pnpm --filter @tafrahq/wt-tunnel pack --pack-destination "$dir"
+          cd "$dir"
+          npm init --yes >/dev/null
+          npm install --no-audit --no-fund ./*.tgz
+          cd node_modules/@tafrahq/wt-tunnel
+          node --input-type=module --eval \
+            "for (const name of ['alchemy', '@alchemy.run/cloudflare', '@alchemy.run/fly']) await import(name);"

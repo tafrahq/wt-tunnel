@@ -1,0 +1,7 @@
+[tools]
+pnpm = "12.16.1" # package manager and workspaces
+nub = "0.9.7" # runs the TypeScript files, package scripts and package bins on stock Node
+
+[settings]
+# Node comes from .node-version, the one pin that mise, nub and setup-nub in CI all read.
+idiomatic_version_file_enable_tools = ["node"]

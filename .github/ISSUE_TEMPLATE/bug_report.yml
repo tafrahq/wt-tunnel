@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in wt-tunnel, wt-tunnel-client or wt-tunnel-server does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report security issues privately instead, as SECURITY.md describes. Never paste a token, `authSecret`, `ca.key` or an OAuth client secret here.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - wt-tunnel-client (per-worktree CLI)
+        - wt-tunnel-server (server CLI or image)
+        - wt-tunnel (deploy CLI)
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected, and what happened instead. Include the full output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest steps that show it, with your wt-tunnel.json or deploy file if they matter (names may be replaced with example.com).
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `--version` for each CLI involved, or the image tag.
+      placeholder: wt-tunnel-client v0.11.0, ghcr.io/tafrahq/wt-tunnel-server:0.11.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: OS and architecture of the dev machine, and where the server runs.
+      placeholder: macOS 15 arm64, server on Fly.io
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The relevant lines of `.wt-tunnel/frpc.log`, the server log, or the browser's error. Remove any secrets first.
+      render: text

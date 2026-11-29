@@ -1,0 +1,25 @@
+{
+  "name": "@tafrahq/wt-tunnel-binaries",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Downloads a pinned release tarball, checks its SHA-256 and installs one executable from it: frpc for wt-tunnel-client, Caddy and frps for the server. Bundled into each, never published.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/install.ts",
+    "./caddy": "./src/caddy.ts",
+    "./frp": "./src/frp.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "^5.0.5"
+  }
+}

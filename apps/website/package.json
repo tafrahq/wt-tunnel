@@ -1,0 +1,27 @@
+{
+  "name": "@tafrahq/wt-tunnel-website",
+  "private": true,
+  "description": "The wt-tunnel website, prerendered with Effect UI.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./deployment": "./deployment.ts"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1 --port ${PORT:-3300} --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4",
+    "effect": "catalog:website"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "catalog:",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,123 @@
+name: Website
+
+# The website in apps/website and its Alchemy stack in apps/infra. docs/website.md describes the
+# stages.
+#
+# - A pull request that touches the website, forks included, type-checks, tests and builds it with
+#   a read-only token and no secrets. Pull requests never deploy.
+# - A maintainer plans or deploys a stage by hand with "Run workflow" (workflow_dispatch).
+# - A push to main that changes the website deploys it: to `prod` when the repository variable
+#   WT_SITE_PRODUCTION is 1, otherwise to `preview`.
+#
+# Deploys need the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Without them
+# the deploy job checks and builds, then stops with a notice instead of deploying.
+on:
+  pull_request:
+    paths:
+      - apps/website/**
+      - apps/infra/**
+      - assets/**
+      - README.md
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - .github/workflows/website.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/website/**
+      - apps/infra/**
+  workflow_dispatch:
+    inputs:
+      command:
+        description: plan shows what would change; deploy changes it
+        type: choice
+        options: [plan, deploy]
+        default: plan
+      stage:
+        description: The Alchemy stage. prod also needs the repository variable WT_SITE_PRODUCTION=1.
+        type: string
+        default: preview
+
+permissions: {}
+
+concurrency:
+  group: website-${{ github.event_name == 'pull_request' && github.ref || inputs.stage || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Read the nub version from mise.toml
+        id: nub
+        run: echo "version=$(sed -n 's/^nub = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: nubjs/setup-nub@c7b970ec04655a2f0a111cd436cc182a3b660e7a # v0.6.0
+        with:
+          nub-version: ${{ steps.nub.outputs.version }}
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: false
+          install: false
+      - run: pnpm install --frozen-lockfile
+      # The repository-wide checks run in ci.yml; these are the website's own tasks.
+      - run: nubx turbo run typecheck test build --filter=@tafrahq/wt-tunnel-website --filter=@tafrahq/wt-tunnel-infra
+
+  deploy:
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      COMMAND: ${{ github.event_name == 'workflow_dispatch' && inputs.command || 'deploy' }}
+      STAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.stage || (vars.WT_SITE_PRODUCTION == '1' && 'prod' || 'preview') }}
+      WT_SITE_PRODUCTION: ${{ vars.WT_SITE_PRODUCTION }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Read the nub version from mise.toml
+        id: nub
+        run: echo "version=$(sed -n 's/^nub = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: nubjs/setup-nub@c7b970ec04655a2f0a111cd436cc182a3b660e7a # v0.6.0
+        with:
+          nub-version: ${{ steps.nub.outputs.version }}
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: false
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: nubx turbo run typecheck test --filter=@tafrahq/wt-tunnel-website --filter=@tafrahq/wt-tunnel-infra
+      - name: Check for the Cloudflare secrets
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set, so nothing was deployed."
+          fi
+      # The stage and command come from the environment, never from the workflow text, and
+      # apps/website/deployment.ts refuses a stage outside [a-z0-9_-].
+      - name: Plan or deploy the stage
+        if: ${{ steps.secrets.outputs.ready == 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          case "$COMMAND" in
+            plan) nub run plan --stage "$STAGE" --no-input ;;
+            deploy) nub run deploy --stage "$STAGE" --yes --no-input ;;
+            *) echo "::error::unknown command $COMMAND"; exit 1 ;;
+          esac
