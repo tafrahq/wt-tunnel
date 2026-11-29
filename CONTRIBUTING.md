@@ -35,7 +35,7 @@ The repository is a pnpm workspace run by Turborepo:
 
 `build`, `typecheck` and `test` run per package and are cached, so a second run with no changes replays from the cache. `check:format` (oxfmt), `lint` (oxlint, type-aware) and `check:fallow` (dead code, duplication and complexity) read the whole repository against one root config each, so they run once at the root and are never cached. `check:root` type-checks the root's own files, such as `bump.config.ts`. `check:quality` runs all of them with every package's `typecheck`; `nub run format` fixes formatting. To run one task in one package, use a filter, for example `nubx turbo run test --filter @tafrahq/wt-tunnel-client`.
 
-The published packages need Node 26 or later (`engines` in each `package.json`), tsdown builds for `node26`, and the server image is based on `node:26-slim`. Development uses the exact version in `.node-version`. When you raise the major version there, raise the other three with it, since that is a breaking change for users.
+The published packages need Node.js 26 or later (`engines` in each `package.json`), tsdown builds for `node26`, and the server image is based on `node:26-slim`. Development uses the exact version in `.node-version`. When you raise the major version there, raise the other three with it, since that is a breaking change for users.
 
 Each package's `tsconfig.json` extends `tsconfig.base.json`. Tests run with vitest's defaults in each package.
 

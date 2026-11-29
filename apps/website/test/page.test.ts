@@ -71,6 +71,26 @@ describe('the commands on the page', () => {
   });
 });
 
+describe('the Node requirement on the page', () => {
+  const requirement = 'Node.js 26 or later';
+
+  it.each(['cli', 'client', 'server'])(
+    'matches the engines of the published %s package',
+    async (app) => {
+      const manifest: unknown = JSON.parse(
+        await readFile(new URL(`../../${app}/package.json`, import.meta.url), 'utf8'),
+      );
+      expect(manifest).toMatchObject({ engines: { node: '>=26' } });
+    },
+  );
+
+  it('is said the same way on the page and in the README', () => {
+    expect(pageText).toContain(`Needs ${requirement}.`);
+    expect(readme).toContain(`They need ${requirement}, on Linux or macOS.`);
+    expect(pageText).toContain(`They need ${requirement}, on Linux or macOS.`);
+  });
+});
+
 describe('the demo and the diagram', () => {
   it('shows the demo with its size, alt text and a still for reduced motion', () => {
     expect(page.html).toContain(`src="${demo.src}"`);

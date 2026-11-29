@@ -1,6 +1,6 @@
 # wt-tunnel-client
 
-> Command-line tool (`@tafrahq/wt-tunnel-client`, Node 26+) that gives each git worktree private HTTPS URLs, such as `https://app.feat-x.dev.example.com`, through a self-hosted tunnel server (frps behind Caddy and a sign-in with Google, GitHub, Microsoft or Cloudflare Access). One frpc per worktree; no ports in URLs; no root and no open port on the dev machine.
+> Command-line tool (`@tafrahq/wt-tunnel-client`, Node.js 26 or later) that gives each git worktree private HTTPS URLs, such as `https://app.feat-x.dev.example.com`, through a self-hosted tunnel server (frps behind Caddy and a sign-in with Google, GitHub, Microsoft or Cloudflare Access). One frpc per worktree; no ports in URLs; no root and no open port on the dev machine.
 
 Key facts:
 

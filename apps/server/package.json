@@ -1,6 +1,6 @@
 {
   "name": "@tafrahq/wt-tunnel-server",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Runs the wt-tunnel server: Caddy, frps and a sign-in service (Google, GitHub, Microsoft, Cloudflare Access) under one supervisor, in the foreground or detached. Downloads pinned, checksum-verified Caddy and frps when you have none.",
   "keywords": [
     "caddy",

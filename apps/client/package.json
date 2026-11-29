@@ -1,6 +1,6 @@
 {
   "name": "@tafrahq/wt-tunnel-client",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Private HTTPS URLs for every git worktree, through a self-hosted frp tunnel server behind a sign-in (Google, GitHub, Microsoft or Cloudflare Access): one frpc per worktree, no ports in the URLs, no root on the dev machine.",
   "keywords": [
     "cli",

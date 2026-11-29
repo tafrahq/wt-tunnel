@@ -37,7 +37,7 @@ body:
     attributes:
       label: Versions
       description: Output of `--version` for each CLI involved, or the image tag.
-      placeholder: wt-tunnel-client v0.10.0, ghcr.io/tafrahq/wt-tunnel-server:0.10.0
+      placeholder: wt-tunnel-client v0.11.0, ghcr.io/tafrahq/wt-tunnel-server:0.11.0
     validations:
       required: true
   - type: input

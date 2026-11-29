@@ -40,7 +40,7 @@ or `os.tmpdir()`; do not hardcode `/tmp`.
 
 # Node support
 
-- Development and CI run the exact Node in `.node-version`. The published packages need Node 26 or later (`engines`
+- Development and CI run the exact Node in `.node-version`. The published packages need Node.js 26 or later (`engines`
   in each app's `package.json`), tsdown builds for `node26`, and the server image is based on `node:26-slim`. Keep the
   four on one major version; raising it is a breaking change for users and needs a CHANGELOG entry.
 

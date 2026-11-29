@@ -1,6 +1,6 @@
 {
   "name": "@tafrahq/wt-tunnel",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Sets up the recommended wt-tunnel server on Fly.io, with optional Cloudflare DNS: one config file, secrets from the environment, and an Alchemy stack shipped inside.",
   "keywords": [
     "alchemy",

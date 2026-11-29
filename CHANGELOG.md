@@ -2,14 +2,13 @@
 
 All notable changes to the published packages (`@tafrahq/wt-tunnel-client`, `@tafrahq/wt-tunnel-server`, `@tafrahq/wt-tunnel`) and the image `ghcr.io/tafrahq/wt-tunnel-server` are listed here. They release together, at one version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.11.0 - 2026-11-29
 
 ### Changed
 
+- **Breaking:** `@tafrahq/wt-tunnel-client`, `@tafrahq/wt-tunnel-server` and `@tafrahq/wt-tunnel` now need Node.js 26 or later (`engines` was `>=22`, and `>=22.22.3` for `wt-tunnel`), and they are built for Node 26. The `ghcr.io/tafrahq/wt-tunnel-server` image is based on `node:26-slim` instead of `node:22-slim`. Upgrade Node before you install this version.
 - The packages are published to npmjs.com instead of GitHub Packages, so installing them needs no GitHub token: `npm install --global @tafrahq/wt-tunnel-client`. Remove any `@tafrahq:registry=https://npm.pkg.github.com` line from your `.npmrc`. Releases are staged through npm trusted publishing and approved by a maintainer with 2FA.
 - The `ghcr.io/tafrahq/wt-tunnel-server` image installs the packed server CLI from its build context, so building it needs no registry token.
-
-- `@tafrahq/wt-tunnel-client`, `@tafrahq/wt-tunnel-server` and `@tafrahq/wt-tunnel` now need Node.js 26 or later (`engines` was `>=22`, and `>=22.22.3` for `wt-tunnel`), and they are built for Node 26. The `ghcr.io/tafrahq/wt-tunnel-server` image is based on `node:26-slim` instead of `node:22-slim`. Upgrade Node before you install this version.
 
 ## 0.10.0 - 2026-10-29
 
