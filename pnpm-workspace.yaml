@@ -1,0 +1,31 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Tooling every workspace package runs, kept on one version.
+catalog:
+  '@types/node': ^26.6.6
+  fallow: ^3.37.0
+  oxlint: ^1.90.0
+  oxlint-tsgolint: ^7.0.2005
+  typescript: ^7.0.2
+  # Alchemy 2.0.0-beta.84 cannot load Effect 4.1, so every Effect package stays on 4.0.7. pnpm
+  # publish writes these exact versions into the published manifests.
+  effect: 4.0.7
+  '@effect/platform-node': 4.0.7
+  '@effect/platform-node-shared': 4.0.7
+  '@effect/vitest': 4.0.7
+
+# @effect/platform-node accepts any later minor of @effect/platform-node-shared, and pnpm would
+# take the newest, which needs a newer effect than the one Alchemy can load. npm already reuses the
+# apps' own pin, so this keeps the workspace on what a published install gets. Alchemy's own Effect
+# packages follow the catalog too.
+overrides:
+  effect: 'catalog:'
+  '@effect/platform-node': 'catalog:'
+  '@effect/platform-node-shared': 'catalog:'
+  '@effect/vitest': 'catalog:'
+
+allowBuilds:
+  # Pulled in by @alchemy.run/cloudflare; the stack never runs workerd locally.
+  workerd: false

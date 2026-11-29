@@ -1,0 +1,44 @@
+name: Preview
+
+# Publishes the three CLIs of a pull request that is ready for review to pkg.pr.new, which comments
+# on the pull request with a command to try each one. A preview is public: anyone with its URL can
+# install it, and it is listed under this repository's name.
+#
+# Only pull requests from branches of this repository get a preview. A fork's pull request is
+# untrusted code, so it gets none: a maintainer who wants to try it pushes it to a branch here
+# first. Drafts get no preview either. The workflow uses `pull_request`, never
+# `pull_request_target`, so it never runs a fork's code with this repository's secrets or a
+# writable token. pkg.pr.new needs its GitHub App installed on the repository.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  preview:
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      # nub runs the package scripts and bins on the Node pinned in .node-version, at the version
+      # mise.toml pins. pnpm installs packages.
+      - name: Read the nub version from mise.toml
+        id: nub
+        run: echo "version=$(sed -n 's/^nub = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: nubjs/setup-nub@c7b970ec04655a2f0a111cd436cc182a3b660e7a # v0.6.0
+        with:
+          nub-version: ${{ steps.nub.outputs.version }}
+      # pnpm only: setup-nub provides Node.
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: false
+          install: false
+      - run: pnpm install --frozen-lockfile
+      # pnpm pack runs each package's prepack, which builds it.
+      - run: pnpm exec pkg-pr-new publish --pnpm --bin './apps/*'

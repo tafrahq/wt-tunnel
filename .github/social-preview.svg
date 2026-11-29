@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1226"/>
+      <stop offset="1" stop-color="#14204a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#5eead4"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <path d="M960 640V330a230 230 0 0 1 460 0v310" fill="none" stroke="#5eead4" stroke-opacity="0.06" stroke-width="70"/>
+
+  <image href="../assets/brand/wt-tunnel.svg" x="80" y="64" width="120" height="120"/>
+  <text x="228" y="140" font-family="Inter" font-weight="700" font-size="80" fill="#ffffff">wt-tunnel</text>
+  <text x="230" y="182" font-family="Inter" font-size="30" fill="#cbd5e1">Private HTTPS URLs for every git worktree, on a server you run</text>
+
+  <g font-family="Inter">
+    <!-- worktree -->
+    <rect x="80" y="262" width="270" height="214" rx="18" fill="#0f1a36" stroke="#334155" stroke-width="2"/>
+    <text x="104" y="304" font-size="24" font-weight="700" fill="#ffffff">Your worktree</text>
+    <text x="104" y="340" font-family="JetBrains Mono" font-size="19" fill="#94a3b8">feat-x</text>
+    <text x="104" y="372" font-family="JetBrains Mono" font-size="19" fill="#94a3b8">app → 127.0.0.1:4123</text>
+    <rect x="104" y="404" width="96" height="44" rx="10" fill="#1e293b" stroke="#5eead4" stroke-width="2"/>
+    <text x="152" y="433" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#5eead4">frpc</text>
+
+    <line x1="356" y1="369" x2="432" y2="369" stroke="#5eead4" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="394" y="350" text-anchor="middle" font-size="16" fill="#94a3b8">tunnel</text>
+    <text x="394" y="398" text-anchor="middle" font-size="16" fill="#94a3b8">dials out</text>
+
+    <!-- server -->
+    <rect x="440" y="242" width="370" height="254" rx="18" fill="#0f1a36" stroke="#5eead4" stroke-width="2"/>
+    <text x="464" y="284" font-size="24" font-weight="700" fill="#ffffff">Tunnel server</text>
+    <text x="786" y="284" text-anchor="end" font-size="18" fill="#94a3b8">Fly.io or any host</text>
+    <rect x="464" y="306" width="322" height="50" rx="10" fill="#1e293b"/>
+    <text x="484" y="338" font-size="20" font-weight="700" fill="#ffffff">Caddy</text>
+    <text x="770" y="338" text-anchor="end" font-size="18" fill="#94a3b8">your own root CA</text>
+    <rect x="464" y="366" width="322" height="50" rx="10" fill="#1e293b"/>
+    <text x="484" y="398" font-size="20" font-weight="700" fill="#ffffff">Sign-in</text>
+    <text x="770" y="398" text-anchor="end" font-size="18" fill="#94a3b8">Google, GitHub, more</text>
+    <rect x="464" y="426" width="322" height="50" rx="10" fill="#1e293b"/>
+    <text x="484" y="458" font-size="20" font-weight="700" fill="#ffffff">frps</text>
+    <text x="770" y="458" text-anchor="end" font-size="18" fill="#94a3b8">routes each host to its frpc</text>
+
+    <line x1="816" y1="369" x2="892" y2="369" stroke="#5eead4" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="854" y="350" text-anchor="middle" font-size="16" fill="#94a3b8">HTTPS</text>
+
+    <!-- browser -->
+    <rect x="900" y="262" width="300" height="214" rx="18" fill="#f8fafc"/>
+    <path d="M900 280a18 18 0 0 1 18-18h264a18 18 0 0 1 18 18v28h-300z" fill="#e2e8f0"/>
+    <circle cx="924" cy="285" r="6" fill="#f87171"/>
+    <circle cx="944" cy="285" r="6" fill="#fbbf24"/>
+    <circle cx="964" cy="285" r="6" fill="#34d399"/>
+    <rect x="916" y="320" width="268" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <g transform="translate(932 328)">
+      <path d="M3.5 10V7a5.5 5.5 0 0 1 11 0v3" fill="none" stroke="#059669" stroke-width="2.6"/>
+      <rect x="0" y="10" width="18" height="14" rx="3" fill="#059669"/>
+    </g>
+    <text x="958" y="347" font-family="JetBrains Mono" font-size="14" fill="#0f172a">app.feat-x.dev.example.com</text>
+    <rect x="924" y="384" width="160" height="14" rx="7" fill="#cbd5e1"/>
+    <rect x="924" y="410" width="228" height="14" rx="7" fill="#e2e8f0"/>
+    <rect x="924" y="436" width="196" height="14" rx="7" fill="#e2e8f0"/>
+  </g>
+
+  <text x="80" y="574" font-family="Inter" font-size="24" fill="#94a3b8">No public certificates   ·   No device agent   ·   No open ports on your machine</text>
+</svg>

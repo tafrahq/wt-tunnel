@@ -1,0 +1,94 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // The apps' bins and the Alchemy stack are found from package.json and tsdown.config.ts.
+  "entry": ["bump.config.ts"],
+  // Imported by @effect/platform-node, not by us. The apps depend on it directly only to pin its
+  // version: @effect/platform-node accepts any later minor of it, and a later minor can need a
+  // newer effect than the apps pin, which breaks a fresh install of the published CLIs.
+  "ignoreDependencies": ["@effect/platform-node-shared"],
+  "failOnParseError": true,
+  "typeAware": {
+    "enabled": true
+  },
+  "rules": {
+    "boundary-violation": "error",
+    "circular-dependencies": "error",
+    "complexity-cognitive": "error",
+    "complexity-crap": "error",
+    "complexity-cyclomatic": "error",
+    "coverage-gaps": "error",
+    "css-broken-reference": "error",
+    "css-dead-surface": "error",
+    "css-duplicate-block": "error",
+    "css-selector-complexity": "error",
+    "css-token-drift": "error",
+    "deprecated-exports-in-use": "error",
+    "dev-dependencies-in-production": "error",
+    "duplicate-exports": "error",
+    "duplicate-prop-shape": "error",
+    "dynamic-segment-name-conflict": "error",
+    "empty-catalog-groups": "error",
+    "feature-flags": "error",
+    "invalid-client-export": "error",
+    "misconfigured-dependency-overrides": "error",
+    "misplaced-directive": "error",
+    "mixed-client-server-barrel": "error",
+    "package-cycle": "error",
+    "policy-violation": "error",
+    "private-type-leaks": "error",
+    "prop-drilling": "error",
+    "re-export-cycle": "error",
+    "require-suppression-reason": "error",
+    "route-collision": "error",
+    "security-client-server-leak": "error",
+    "security-sink": "error",
+    "stale-suppressions": "error",
+    "test-only-dependencies": "error",
+    "thin-wrapper": "error",
+    "type-only-dependencies": "error",
+    "unlisted-dependencies": "error",
+    "unprovided-injects": "error",
+    "unrendered-components": "error",
+    "unresolved-catalog-references": "error",
+    "unresolved-imports": "error",
+    "unused-catalog-entries": "error",
+    "unused-class-members": "error",
+    "unused-component-emits": "error",
+    "unused-component-inputs": "error",
+    "unused-component-outputs": "error",
+    "unused-component-props": "error",
+    "unused-dependencies": "error",
+    "unused-dependency-overrides": "error",
+    "unused-dev-dependencies": "error",
+    "unused-enum-members": "error",
+    "unused-exports": "error",
+    "unused-files": "error",
+    "unused-load-data-keys": "error",
+    "unused-optional-dependencies": "error",
+    "unused-server-actions": "error",
+    "unused-store-members": "error",
+    "unused-svelte-events": "error",
+    "unused-types": "error"
+  },
+  "overrides": [
+    {
+      // Apps export only to their own modules; fallow's docs advise against exporting private
+      // helper types there just to satisfy this rule. It stays on for packages/*.
+      "files": ["apps/**"],
+      "rules": { "private-type-leaks": "off" }
+    }
+  ],
+  "duplicates": {
+    "mode": "semantic",
+    "minOccurrences": 2
+  },
+  "health": {
+    "maxCyclomatic": 20,
+    "maxCognitive": 15,
+    "maxCrap": 30,
+    "maxUnitSize": 60
+  },
+  "cache": {
+    "dir": ".fallow"
+  }
+}

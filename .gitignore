@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.wt-tunnel/
+*.tsbuildinfo
+.fallow/
+.turbo/
+# Copied from the root by each published package's prepack.
+apps/*/LICENSE
+# The packed server CLI that docker/Dockerfile installs.
+docker/*.tgz
+
+# Secrets, encrypted or not, never belong in this repository.
+.env
+.env.*
+fnox.toml
+*.pem
+*.key
+
+# A server folder holds the root CA key and the server's secrets, and a deploy file names a real
+# deployment. Keep both in a private repository or folder of your own, never in this one.
+.server/
+*.deploy.json
+deployments/

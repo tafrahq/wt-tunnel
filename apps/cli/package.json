@@ -1,0 +1,67 @@
+{
+  "name": "@tafrahq/wt-tunnel",
+  "version": "0.10.0",
+  "description": "Sets up the recommended wt-tunnel server on Fly.io, with optional Cloudflare DNS: one config file, secrets from the environment, and an Alchemy stack shipped inside.",
+  "keywords": [
+    "alchemy",
+    "cli",
+    "cloudflare",
+    "deploy",
+    "fly",
+    "fly.io",
+    "frp",
+    "git-worktree",
+    "infrastructure",
+    "self-hosted",
+    "tunnel",
+    "wt-tunnel"
+  ],
+  "homepage": "https://wt.tafrahq.com",
+  "bugs": {
+    "url": "https://github.com/tafrahq/wt-tunnel/issues"
+  },
+  "license": "MIT",
+  "author": "Tafra (https://github.com/tafrahq)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tafrahq/wt-tunnel.git",
+    "directory": "apps/cli"
+  },
+  "bin": {
+    "wt-tunnel": "dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown && nub dist/bin.js --version",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "nub run build && cp ../../LICENSE LICENSE"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.84",
+    "@alchemy.run/fly": "2.0.0-beta.84",
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "alchemy": "2.0.0-beta.84"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@tafrahq/wt-tunnel-contract": "workspace:*",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "tsdown": "0.23.2",
+    "vitest": "^5.0.5"
+  },
+  "peerDependencies": {
+    "effect": "catalog:"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

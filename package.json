@@ -1,0 +1,35 @@
+{
+  "name": "wt-tunnel-monorepo",
+  "private": true,
+  "description": "The wt-tunnel CLI, its per-worktree client and the tunnel server.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint --deny-warnings .",
+    "lint:fix": "oxlint --fix .",
+    "check:quality": "turbo run check:quality",
+    "check:format": "oxfmt --check .",
+    "check:fallow": "fallow",
+    "check:root": "tsc --noEmit",
+    "format": "oxfmt --write .",
+    "release": "bumpp"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "bumpp": "12.3.0",
+    "fallow": "catalog:",
+    "oxfmt": "^0.75.0",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "pkg-pr-new": "0.0.92",
+    "turbo": "^2.11.10",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

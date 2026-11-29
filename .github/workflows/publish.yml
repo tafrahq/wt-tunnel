@@ -1,0 +1,201 @@
+name: Release
+
+# One tag releases everything at one version: v1.2.3 stages @tafrahq/wt-tunnel-client 1.2.3,
+# @tafrahq/wt-tunnel 1.2.3 and @tafrahq/wt-tunnel-server 1.2.3 on npm, builds and pushes
+# ghcr.io/tafrahq/wt-tunnel-server:1.2.3, and creates the GitHub Release.
+#
+# Only a tag starts it: no push to a branch, pull request or manual run releases anything.
+#
+# npm: the packages go to npmjs.com through trusted publishing (OIDC, no npm token in the
+# repository), with `npm stage publish`. A staged version is not installable until a maintainer
+# approves it with 2FA, on npmjs.com or with `npm stage approve <stage-id>`. Each package's trusted
+# publisher on npmjs.com names this repository, this file (publish.yml) and the `npm` environment.
+#
+# A pre-release tag such as v0.5.0-dev.1 stages the same set at that version under the npm
+# dist-tag `dev` (never `latest`), whatever version package.json holds.
+#
+# The image installs the very tarball that was staged, from the build context, so it builds
+# without waiting for the npm approval.
+#
+# The release does not run `nub run check:quality`: CI runs it on every pull request and on main.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Builds and packs the three packages once. It has no OIDC or write permission, so the build
+  # scripts never run next to a publishing credential.
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Check the tag matches every published package
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          for package in apps/client apps/cli apps/server; do
+            version="v$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$package/package.json")"
+            if [ "$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error file=$package/package.json::version is $version, tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
+      - name: Read the nub version from mise.toml
+        id: nub
+        run: echo "version=$(sed -n 's/^nub = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: nubjs/setup-nub@c7b970ec04655a2f0a111cd436cc182a3b660e7a # v0.6.0
+        with:
+          nub-version: ${{ steps.nub.outputs.version }}
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: false
+          install: false
+      - run: pnpm install --frozen-lockfile
+      # pnpm pack runs each package's prepack, which builds it, and writes the catalog's exact
+      # versions into the packed package.json.
+      - name: Pack the packages at the tag's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          mkdir -p "$RUNNER_TEMP/packages"
+          for package in apps/client apps/cli apps/server; do
+            (cd "$package" && npm version "$version" --no-git-tag-version --allow-same-version >/dev/null)
+            pnpm --dir "$package" pack --out "$RUNNER_TEMP/packages/wt-tunnel-$(basename "$package").tgz"
+          done
+          ls -l "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  # Stages each tarball on npm. The `npm` environment should admit only `v*` tags; add required
+  # reviewers to it to have a person start each release too.
+  stage:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages
+      # Trusted publishing and `npm stage` need a recent npm; Node 26 ships one.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # A re-run skips a version that npm already serves. A version that is staged but not yet
+      # approved cannot be staged again: approve or reject it first.
+      - name: Stage each package unless npm already serves this version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          case "$version" in *-*) dist_tag=dev ;; *) dist_tag=latest ;; esac
+          for name in client cli server; do
+            case "$name" in
+              cli) package=@tafrahq/wt-tunnel ;;
+              *) package="@tafrahq/wt-tunnel-$name" ;;
+            esac
+            if npm view "$package@$version" version >/dev/null 2>&1; then
+              echo "::notice::$package@$version is already published, skipping"
+              continue
+            fi
+            npm stage publish "./packages/wt-tunnel-$name.tgz" --tag "$dist_tag" --access public
+          done
+          echo "::notice::Staged $version. A maintainer approves each package with 2FA: npm stage list <package>, then npm stage approve <stage-id>."
+
+  image:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Take the version from the tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+      - name: Put the server tarball in the build context
+        run: cp "$RUNNER_TEMP/packages/wt-tunnel-server.tgz" docker/wt-tunnel-server.tgz
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          # A plain single-platform manifest, the shape Fly pulls, rather than an index with an
+          # attestation entry.
+          provenance: false
+          push: true
+          tags: |
+            ghcr.io/tafrahq/wt-tunnel-server:${{ steps.version.outputs.version }}
+            ghcr.io/tafrahq/wt-tunnel-server:${{ github.sha }}
+
+  # The GitHub Release for a version tag carries that version's CHANGELOG section. A pre-release tag
+  # has no section, so its release is marked as a pre-release and lists the commits instead.
+  github-release:
+    needs: [stage, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Create the GitHub Release unless it exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::the release $TAG already exists, skipping"
+            exit 0
+          fi
+          case "$TAG" in
+            *-*)
+              gh release create "$TAG" --verify-tag --prerelease --title "$TAG" --generate-notes
+              ;;
+            *)
+              # The lines under "## X.Y.Z - date", up to the next "## " heading.
+              awk -v version="${TAG#v}" '
+                /^## / { if (found) exit; found = index($0, "## " version " ") == 1; next }
+                found
+              ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+              if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+                echo "::error file=CHANGELOG.md::no section for ${TAG#v}"
+                exit 1
+              fi
+              gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+              ;;
+          esac

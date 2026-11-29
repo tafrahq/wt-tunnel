@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "stream",
+  "globalPassThroughEnv": ["TMPDIR"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
+      "outputs": []
+    },
+    // brand.test.ts compares the server's inlined favicon with this file, outside the package.
+    "@tafrahq/wt-tunnel-server#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/assets/brand/wt-tunnel-small.svg"
+      ],
+      "outputs": []
+    },
+    "//#check:format": { "cache": false },
+    "//#lint": { "cache": false },
+    "//#check:fallow": { "cache": false },
+    "//#check:root": {
+      "inputs": ["bump.config.ts", "tsconfig.json", "tsconfig.base.json"]
+    },
+    "check:quality": {
+      "dependsOn": ["typecheck", "//#check:format", "//#lint", "//#check:fallow", "//#check:root"]
+    }
+  }
+}

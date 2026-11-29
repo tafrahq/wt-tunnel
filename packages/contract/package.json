@@ -1,0 +1,27 @@
+{
+  "name": "@tafrahq/wt-tunnel-contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What the wt-tunnel-client CLI, the server and the wt-tunnel CLI must agree on: valid host names, the tunnel port and the server config, plus the bin and temporary-directory helpers all three use. Bundled into each, never published.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server-config": "./src/server-config.ts",
+    "./root-ca": "./src/root-ca.ts",
+    "./bin": "./src/bin.ts",
+    "./temp-dir": "./src/temp-dir.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "^5.0.5"
+  }
+}
