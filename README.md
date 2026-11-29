@@ -143,6 +143,7 @@ npm install --global ../tafrahq-wt-tunnel-client-*.tgz
 | [apps/server](apps/server/README.md)       | `wt-tunnel-server`: Caddy, frps and the sign-in service under one supervisor; the Docker image. |
 | [apps/client](apps/client/README.md)       | `wt-tunnel-client`: give each worktree its URLs.                                                |
 | [docs/server-mode.md](docs/server-mode.md) | The design, the server config, the sign-in flow and the deployment.                             |
+| [docs/website.md](docs/website.md)         | The website at wt.tafrahq.com and how it is deployed.                                           |
 | [packages/contract](packages/contract)     | What the apps agree on: host names, the tunnel port, the server config. Internal, bundled.      |
 | [packages/binaries](packages/binaries)     | Downloads pinned, checksum-verified frp and Caddy releases. Internal, bundled.                  |
 | [SECURITY.md](SECURITY.md)                 | The threat model, and how to report a vulnerability.                                            |

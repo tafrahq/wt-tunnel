@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>wt-tunnel: private HTTPS URLs for every git worktree</title>
+    <meta
+      name="description"
+      content="wt-tunnel gives every git worktree its own private HTTPS URLs, through a tunnel server you run yourself, behind a sign-in. Open source, MIT licensed."
+    />
+    <!--robots-->
+    <link rel="canonical" href="https://wt.tafrahq.com/" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1226" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/wt-tunnel.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+
+    <!-- Crawlers read these without running the page. Open Graph takes absolute URLs only. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="wt-tunnel" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://wt.tafrahq.com/" />
+    <meta property="og:title" content="wt-tunnel: private HTTPS URLs for every git worktree" />
+    <meta
+      property="og:description"
+      content="Private HTTPS URLs for every git worktree, through a tunnel server you run yourself, behind a sign-in. Open source, MIT licensed."
+    />
+    <meta property="og:image" content="__SITE_ORIGIN__og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="wt-tunnel: a worktree's frpc dials out to a tunnel server with Caddy, a sign-in service and frps, which serves app.feat-x.dev.example.com over HTTPS."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

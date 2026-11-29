@@ -4,6 +4,8 @@ dist/
 *.tsbuildinfo
 .fallow/
 .turbo/
+# Alchemy's local scratch files; the website's state lives in the Cloudflare account.
+.alchemy/
 # Copied from the root by each published package's prepack.
 apps/*/LICENSE
 # The packed server CLI that docker/Dockerfile installs.

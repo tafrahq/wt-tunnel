@@ -76,9 +76,46 @@
   },
   "overrides": [
     {
-      // tsdown loads its config, and Alchemy its stack, from the file's default export.
-      "files": ["apps/*/tsdown.config.ts", "apps/cli/src/stack.ts"],
+      // tsdown and Vite load their config, Alchemy its stack, and the website's prerender plugin
+      // its server entry from the file's default export.
+      "files": [
+        "apps/*/tsdown.config.ts",
+        "apps/cli/src/stack.ts",
+        "apps/infra/alchemy.run.ts",
+        "apps/website/vite.config.ts",
+        "apps/website/vitest.config.ts",
+        "apps/website/src/entry.server.ts"
+      ],
       "rules": { "import/no-default-export": "off" }
+    },
+    {
+      // The website's Effect UI views. Their markup is a tree of builder calls, one per element, so
+      // it nests as deep as the HTML does. `h` builds the markup and `$` is an update's context, the
+      // names Effect UI's docs use. The builders, update contexts and Vite's hook arguments are the
+      // libraries' own mutable types, which the views only read.
+      "files": [
+        "apps/website/src/copy-button.ts",
+        "apps/website/src/diagram.ts",
+        "apps/website/src/layout.ts",
+        "apps/website/src/page.ts",
+        "apps/website/src/sections.ts",
+        "apps/website/src/views.ts",
+        "apps/website/src/vite-site.ts"
+      ],
+      "rules": {
+        "id-length": ["error", { "exceptions": ["h", "H", "$"] }],
+        "typescript/prefer-readonly-parameter-types": "off",
+        "unicorn/max-nested-calls": "off"
+      }
+    },
+    {
+      // The coordinates of the website diagram's boxes, labels and arrows: numbers that draw it,
+      // named x, y and d as SVG names them.
+      "files": ["apps/website/src/diagram.ts"],
+      "rules": {
+        "id-length": ["error", { "exceptions": ["h", "H", "d", "x", "y"] }],
+        "no-magic-numbers": "off"
+      }
     },
     {
       // The stack and its Machine resource pass Alchemy's and Fly's own types, mutable records and

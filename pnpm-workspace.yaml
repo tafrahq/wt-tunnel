@@ -9,8 +9,8 @@ catalog:
   oxlint: ^1.90.0
   oxlint-tsgolint: ^7.0.2005
   typescript: ^7.0.2
-  # Alchemy 2.0.0-beta.84 cannot load Effect 4.1, so every Effect package stays on 4.0.7. pnpm
-  # publish writes these exact versions into the published manifests.
+  # Alchemy 2.0.0-beta.84 cannot load Effect 4.1, so the CLIs, the packages and apps/infra stay on
+  # Effect 4.0.7. pnpm publish writes these exact versions into the published manifests.
   effect: 4.0.7
   '@effect/platform-node': 4.0.7
   '@effect/platform-node-shared': 4.0.7
@@ -18,13 +18,18 @@ catalog:
 
 # @effect/platform-node accepts any later minor of @effect/platform-node-shared, and pnpm would
 # take the newest, which needs a newer effect than the one Alchemy can load. npm already reuses the
-# apps' own pin, so this keeps the workspace on what a published install gets. Alchemy's own Effect
-# packages follow the catalog too.
+# apps' own pin, so this keeps the workspace on what a published install gets. effect itself is not
+# overridden: Alchemy and the other Effect packages take it as a peer from the package that installs
+# them, so they get 4.0.7 everywhere but apps/website.
 overrides:
-  effect: 'catalog:'
   '@effect/platform-node': 'catalog:'
   '@effect/platform-node-shared': 'catalog:'
   '@effect/vitest': 'catalog:'
+
+catalogs:
+  # apps/website only. @effect/ui needs Effect 4.1 or later; nothing it builds runs next to Alchemy.
+  website:
+    effect: 4.1.7
 
 allowBuilds:
   # Pulled in by @alchemy.run/cloudflare; the stack never runs workerd locally.

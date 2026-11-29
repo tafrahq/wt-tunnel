@@ -26,6 +26,8 @@ The repository is a pnpm workspace run by Turborepo:
 | `apps/client`       | `@tafrahq/wt-tunnel-client`, the per-worktree CLI.                              |
 | `apps/server`       | `@tafrahq/wt-tunnel-server`, the server CLI.                                    |
 | `apps/cli`          | `@tafrahq/wt-tunnel`, which deploys the server to Fly.io with Alchemy.          |
+| `apps/website`      | The website. Private; see [docs/website.md](docs/website.md).                   |
+| `apps/infra`        | The website's Alchemy stack, which deploys it to Cloudflare. Private.           |
 | `packages/contract` | What the apps must agree on. Private, compiled into each app.                   |
 | `packages/binaries` | Pinned, checksum-verified frp and Caddy downloads. Private, compiled into each. |
 | `docker/`           | The image's `Dockerfile`, which installs the published server CLI.              |
@@ -66,6 +68,7 @@ Each job installs nub with `nubjs/setup-nub`, at the version `mise.toml` pins, a
 - `.github/workflows/ci.yml` runs on every pull request, forks included, and on `main`. Its token is read-only, it gets no secrets, and it publishes nothing. The pnpm store is kept in the Actions cache, keyed by the lockfile; nub keeps its store and Node toolchains in setup-nub's own cache.
 - `.github/workflows/preview.yml` publishes [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new) previews of a pull request that is ready for review, but only for a branch of this repository. A fork's pull request gets no preview: a maintainer pushes it to a branch here first.
 - `.github/workflows/publish.yml` runs only for a pushed `v*` tag. See [Releasing](#releasing).
+- `.github/workflows/website.yml` checks the website on pull requests that touch it, and deploys it only by hand or from `main`. See [docs/website.md](docs/website.md#ci).
 
 A cache hit restores only the files a task lists in `outputs` in `turbo.json`, and the hash covers only the package's own files unless `inputs` names others. When a task writes a new file, add it to `outputs`. When a test reads a file outside its package, add it to that task's `inputs`, as `@tafrahq/wt-tunnel-server#test` does for the brand mark. A task that depends on something outside the repository, such as the network, the clock or a deploy target, needs `"cache": false`.
 

@@ -28,6 +28,50 @@
       ],
       "outputs": []
     },
+    // The website's build reads the deploy stage and the brand and demo files at the root.
+    "@tafrahq/wt-tunnel-website#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/assets/brand/**",
+        "$TURBO_ROOT$/assets/demo/**"
+      ],
+      "env": ["WT_SITE_STAGE", "WT_SITE_ORIGIN"],
+      "outputs": ["dist/**"]
+    },
+    // page.test.ts checks the page's commands against the README, and scans the deployment files.
+    "@tafrahq/wt-tunnel-website#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/docs/website.md",
+        "$TURBO_ROOT$/.github/workflows/website.yml",
+        "$TURBO_ROOT$/apps/infra/**"
+      ],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PORT", "WT_SITE_*"]
+    },
+    // The stack builds the website itself, so these need no build first. Strict env mode: Alchemy
+    // sees only the variables listed here.
+    "deploy": {
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_*", "ALCHEMY_*", "CI", "USER", "USERNAME", "WT_SITE_*"]
+    },
+    "plan": {
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_*", "ALCHEMY_*", "CI", "USER", "USERNAME", "WT_SITE_*"]
+    },
+    "destroy": {
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_*", "ALCHEMY_*", "CI", "USER", "USERNAME", "WT_SITE_*"]
+    },
     "//#check:format": { "cache": false },
     "//#lint": { "cache": false },
     "//#check:fallow": { "cache": false },

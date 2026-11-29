@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  // The apps' bins and the Alchemy stack are found from package.json and tsdown.config.ts.
-  "entry": ["bump.config.ts"],
+  // The apps' bins and the Alchemy stack are found from package.json and tsdown.config.ts. The
+  // website's server entry is named only as a string, in vite.config.ts.
+  "entry": ["bump.config.ts", "apps/website/src/entry.server.ts"],
   // Imported by @effect/platform-node, not by us. The apps depend on it directly only to pin its
   // version: @effect/platform-node accepts any later minor of it, and a later minor can need a
   // newer effect than the apps pin, which breaks a fresh install of the published CLIs.
@@ -76,11 +77,20 @@
       // helper types there just to satisfy this rule. It stays on for packages/*.
       "files": ["apps/**"],
       "rules": { "private-type-leaks": "off" }
+    },
+    {
+      // The website's browser entry runs only in a browser, on the prerendered page. No test can
+      // import it; test/build.test.ts builds the site with it.
+      "files": ["apps/website/index.html", "apps/website/src/main.ts"],
+      "rules": { "coverage-gaps": "off" }
     }
   ],
   "duplicates": {
     "mode": "semantic",
-    "minOccurrences": 2
+    "minOccurrences": 2,
+    // The coordinates of the website diagram's two layouts: tables of numbers that look alike to
+    // semantic matching because they draw the same picture, not copied logic.
+    "ignore": ["apps/website/src/diagram.ts"]
   },
   "health": {
     "maxCyclomatic": 20,

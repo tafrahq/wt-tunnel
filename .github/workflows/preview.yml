@@ -40,5 +40,6 @@ jobs:
           node-version-file: false
           install: false
       - run: pnpm install --frozen-lockfile
-      # pnpm pack runs each package's prepack, which builds it.
-      - run: pnpm exec pkg-pr-new publish --pnpm --bin './apps/*'
+      # pnpm pack runs each package's prepack, which builds it. The three CLIs are named one by one,
+      # so the private website and infra apps are never published.
+      - run: pnpm exec pkg-pr-new publish --pnpm --bin './apps/cli' './apps/client' './apps/server'

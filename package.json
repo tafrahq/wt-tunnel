@@ -1,7 +1,7 @@
 {
   "name": "wt-tunnel-monorepo",
   "private": true,
-  "description": "The wt-tunnel CLI, its per-worktree client and the tunnel server.",
+  "description": "The wt-tunnel CLI, its per-worktree client, the tunnel server and the website.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -15,7 +15,11 @@
     "check:fallow": "fallow",
     "check:root": "tsc --noEmit",
     "format": "oxfmt --write .",
-    "release": "bumpp"
+    "release": "bumpp",
+    "dev": "turbo run dev --filter=@tafrahq/wt-tunnel-website",
+    "deploy": "turbo run deploy --filter=@tafrahq/wt-tunnel-infra --",
+    "plan": "turbo run plan --filter=@tafrahq/wt-tunnel-infra --",
+    "destroy": "turbo run destroy --filter=@tafrahq/wt-tunnel-infra --"
   },
   "devDependencies": {
     "@types/node": "catalog:",
